@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Premium World Cup 2026 Match Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #030712; 
+            color: #f8fafc;
+        }
+
+        .solid-dark-panel {
+            background-color: #0b0f19;
+            border: 1px solid #1e293b;
+        }
+
+        .match-node {
+            background-color: #090d16;
+            border: 1px solid #1e293b;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .match-node:hover {
+            border-color: #3b82f6;
+            background-color: #0f172a;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #2563eb 0%, #ca8a04 100%);
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen p-4 xl:p-6 overflow-x-hidden">
+
+    <div class="max-w-[1700px] mx-auto mb-6 solid-dark-panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <span class="flex h-3 w-3 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+            </span>
+            <div>
+                <p class="text-[10px] uppercase font-bold tracking-widest text-slate-500">Global Sync Channel</p>
+                <h3 id="profile-display" class="font-extrabold text-blue-400 text-sm">Viewer Node</h3>
+            </div>
+        </div>
+        <div id="auth-actions" class="flex items-center gap-2">
+            <input type="text" id="username-input" placeholder="Enter Unique Name..." class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500 w-44">
+            <button onclick="loginUser()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-1.5 rounded-lg transition">Connect</button>
+        </div>
+    </div>
+
+    <div class="max-w-[1700px] mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6">
+        
+        <div class="lg:col-span-4 space-y-6">
+            <header class="solid-dark-panel p-5 rounded-xl flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-4xl font-black tracking-tight uppercase text-white">
+                        World Cup 2026 Tournament Bracket
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Solid High-Contrast Interface Matrix • Times displayed in <span class="text-blue-400 font-bold">Bangladesh Time (BST)</span>
+                    </p>
+                </div>
+                <div class="flex gap-2 p-1 bg-[#030712] border border-slate-800 rounded-lg">
+                    <button onclick="switchTab('groups')" id="tab-groups" class="tab-btn active px-4 py-1.5 rounded-md text-xs font-bold text-slate-400 transition-all">Group Phase</button>
+                    <button onclick="switchTab('knockouts')" id="tab-knockouts" class="tab-btn px-4 py-1.5 rounded-md text-xs font-bold text-slate-400 transition-all">Knockout Stage Bracket</button>
+                    <button onclick="switchTab('props')" id="tab-props" class="tab-btn px-4 py-1.5 rounded-md text-xs font-bold text-slate-400 transition-all">🏅 Awards Picks</button>
+                </div>
+            </header>
+
+            <div id="view-groups" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+            <div id="view-knockouts" class="hidden overflow-x-auto solid-dark-panel p-6 rounded-xl">
+                <div id="knockout-lock-alert" class="hidden bg-yellow-600/10 border border-yellow-600/30 text-yellow-500 p-3 rounded-lg text-xs font-semibold mb-6 text-center">
+                    🔒 Knockout bracket locked until all 72 Group phase prediction matrices are completely filled out.
+                </div>
+
+                <div class="flex items-center justify-between min-w-[1550px] gap-2 py-4">
+                    
+                    <div class="w-[32%] space-y-12">
+                        <h4 class="text-[10px] uppercase font-black tracking-widest text-blue-500 text-center mb-2">Left Wing Brackets</h4>
+                        <div class="flex gap-4">
+                            <div class="w-1/2 space-y-4" id="r32-left-col"></div>
+                            <div class="w-1/2 space-y-24 pt-10" id="r16-left-col"></div>
+                        </div>
+                    </div>
+
+                    <div class="w-[34%] px-2 flex flex-col items-center justify-between min-h-[750px]">
+                        
+                        <div class="w-full flex justify-between gap-2" id="qf-row-container">
+                            <div class="w-1/2 space-y-40" id="qf-left-col"></div>
+                            <div class="w-1/2 space-y-40" id="qf-right-col"></div>
+                        </div>
+
+                        <div class="w-full text-center my-6 space-y-8 bg-[#030712] p-4 rounded-xl border border-slate-800">
+                            
+                            <div class="flex justify-between items-center gap-4">
+                                <div id="sf-1-node" class="w-1/2"></div>
+                                <div class="text-amber-500 font-black text-xs font-mono tracking-widest">SF LINE</div>
+                                <div id="sf-2-node" class="w-1/2"></div>
+                            </div>
+
+                            <div class="py-4 flex flex-col items-center justify-center">
+                                <div class="text-2xl font-black tracking-widest text-white">🏆 FINAL 🏆</div>
+                                <div class="text-[9px] font-mono text-slate-500 mt-0.5">MATCH M104 • JULY 20</div>
+                                <div id="grand-final-node" class="w-full max-w-sm mt-3"></div>
+                            </div>
+
+                            <div class="border-t border-slate-800 pt-4">
+                                <span class="text-[10px] font-bold text-slate-400 tracking-wider block uppercase mb-2">Third Place Playoff Match</span>
+                                <div id="third-place-node" class="max-w-xs mx-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-[32%] space-y-12">
+                        <h4 class="text-[10px] uppercase font-black tracking-widest text-blue-500 text-center mb-2">Right Wing Brackets</h4>
+                        <div class="flex gap-4">
+                            <div class="w-1/2 space-y-24 pt-10" id="r16-right-col"></div>
+                            <div class="w-1/2 space-y-4" id="r32-right-col"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="view-props" class="hidden solid-dark-panel rounded-xl p-5 max-w-md mx-auto space-y-4">
+                <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Tournament Special Metrics</h3>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-bold">Predicted World Cup Champion</label>
+                        <input type="text" id="prop-champion" placeholder="e.g., France" class="w-full bg-[#030712] border border-slate-800 rounded-lg p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1 font-bold">Golden Boot Winner</label>
+                        <input type="text" id="prop-boot" placeholder="e.g., Erling Haaland" class="w-full bg-[#030712] border border-slate-800 rounded-lg p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <button onclick="saveSpecialProps()" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition text-xs tracking-wider uppercase">Save Metrics</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="solid-dark-panel rounded-xl p-4">
+                <h2 class="text-xs font-black tracking-widest text-emerald-400 uppercase border-b border-slate-800 pb-2 mb-3">
+                    📊 Live Analytics Leaderboard
+                </h2>
+                <div id="analytics-panel" class="space-y-2 max-h-48 overflow-y-auto">
+                    <p class="text-xs text-slate-500 italic">No evaluated calculations streaming...</p>
+                </div>
+            </div>
+
+            <div class="solid-dark-panel rounded-xl p-4 flex flex-col h-[480px]">
+                <h2 class="text-xs font-black tracking-widest text-pink-400 uppercase border-b border-slate-800 pb-2 mb-3">
+                    👥 Live Group Submissions
+                </h2>
+                <div id="live-users-panel" class="flex-1 overflow-y-auto space-y-3 text-xs">
+                    <p class="text-slate-500 italic">Awaiting connection pipelines...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const gun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
+        const poolDb = gun.get('wcup2026_solid_matrix_wing_pool');
+
+        // Sample target solution for evaluations
+        const matchResultsTruth = {
+            1: { winner: "Mexico", score: "2-1" }
+        };
+
+        const groupsData = {
+            "Group A": [
+                { id: 1, date: "2026-06-12T01:00:00+06:00", t1: "Mexico", t2: "South Africa" },
+                { id: 2, date: "2026-06-12T08:00:00+06:00", t1: "South Korea", t2: "Czechia" },
+                { id: 25, date: "2026-06-18T22:00:00+06:00", t1: "Czechia", t2: "South Africa" },
+                { id: 28, date: "2026-06-19T03:00:00+06:00", t1: "Mexico", t2: "South Korea" },
+                { id: 49, date: "2026-06-25T02:00:00+06:00", t1: "Mexico", t2: "Czechia" },
+                { id: 50, date: "2026-06-25T02:00:00+06:00", t1: "South Africa", t2: "South Korea" }
+            ],
+            "Group B": [
+                { id: 3, date: "2026-06-13T01:00:00+06:00", t1: "Canada", t2: "Bosnia" },
+                { id: 8, date: "2026-06-14T01:00:00+06:00", t1: "Qatar", t2: "Switzerland" },
+                { id: 26, date: "2026-06-19T01:00:00+06:00", t1: "Switzerland", t2: "Bosnia" },
+                { id: 27, date: "2026-06-19T04:00:00+06:00", t1: "Canada", t2: "Qatar" },
+                { id: 51, date: "2026-06-25T06:00:00+06:00", t1: "Switzerland", t2: "Canada" },
+                { id: 52, date: "2026-06-25T06:00:00+06:00", t1: "Bosnia", t2: "Qatar" }
+            ],
+            "Group C": [
+                { id: 5, date: "2026-06-14T07:00:00+06:00", t1: "Haiti", t2: "Scotland" },
+                { id: 7, date: "2026-06-14T04:00:00+06:00", t1: "Brazil", t2: "Morocco" },
+                { id: 29, date: "2026-06-20T03:00:00+06:00", t1: "Brazil", t2: "Haiti" },
+                { id: 30, date: "2026-06-20T00:00:00+06:00", t1: "Scotland", t2: "Morocco" },
+                { id: 53, date: "2026-06-26T01:00:00+06:00", t1: "Morocco", t2: "Haiti" },
+                { id: 54, date: "2026-06-26T01:00:00+06:00", t1: "Scotland", t2: "Brazil" }
+            ],
+            "Group D": [
+                { id: 4, date: "2026-06-13T07:00:00+06:00", t1: "USA", t2: "Paraguay" },
+                { id: 6, date: "2026-06-14T10:00:00+06:00", t1: "Australia", t2: "Türkiye" },
+                { id: 31, date: "2026-06-20T05:00:00+06:00", t1: "Türkiye", t2: "Paraguay" },
+                { id: 32, date: "2026-06-20T02:00:00+06:00", t1: "USA", t2: "Australia" },
+                { id: 55, date: "2026-06-26T05:00:00+06:00", t1: "USA", t2: "Türkiye" },
+                { id: 56, date: "2026-06-26T05:00:00+06:00", t1: "Paraguay", t2: "Australia" }
+            ],
+            "Group E": [
+                { id: 9, date: "2026-06-15T05:00:00+06:00", t1: "Ivory Coast", t2: "Ecuador" },
+                { id: 10, date: "2026-06-14T23:00:00+06:00", t1: "Germany", t2: "Curaçao" },
+                { id: 33, date: "2026-06-21T02:00:00+06:00", t1: "Germany", t2: "Ivory Coast" },
+                { id: 34, date: "2026-06-21T06:00:00+06:00", t1: "Ecuador", t2: "Curaçao" },
+                { id: 57, date: "2026-06-27T02:00:00+06:00", t1: "Ecuador", t2: "Germany" },
+                { id: 58, date: "2026-06-27T02:00:00+06:00", t1: "Curaçao", t2: "Ivory Coast" }
+            ],
+            "Group F": [
+                { id: 11, date: "2026-06-15T02:00:00+06:00", t1: "Netherlands", t2: "Japan" },
+                { id: 12, date: "2026-06-15T08:00:00+06:00", t1: "Sweden", t2: "Tunisia" },
+                { id: 35, date: "2026-06-21T01:00:00+06:00", t1: "Netherlands", t2: "Sweden" },
+                { id: 36, date: "2026-06-21T06:00:00+06:00", t1: "Tunisia", t2: "Japan" },
+                { id: 59, date: "2026-06-27T05:00:00+06:00", t1: "Tunisia", text2: "Netherlands" },
+                { id: 60, date: "2026-06-27T05:00:00+06:00", t1: "Japan", t2: "Sweden" }
+            ],
+            "Group G": [
+                { id: 15, date: "2026-06-16T07:00:00+06:00", t1: "Iran", t2: "New Zealand" },
+                { id: 16, date: "2026-06-16T01:00:00+06:00", t1: "Belgium", t2: "Egypt" },
+                { id: 39, date: "2026-06-22T01:00:00+06:00", t1: "Belgium", t2: "Iran" },
+                { id: 40, date: "2026-06-22T07:00:00+06:00", t1: "New Zealand", t2: "Egypt" },
+                { id: 61, date: "2026-06-28T02:00:00+06:00", t1: "New Zealand", t2: "Belgium" },
+                { id: 62, date: "2026-06-28T02:00:00+06:00", t1: "Egypt", t2: "Iran" }
+            ],
+            "Group H": [
+                { id: 13, date: "2026-06-16T04:00:00+06:00", t1: "Saudi Arabia", t2: "Uruguay" },
+                { id: 14, date: "2026-06-15T22:00:00+06:00", t1: "Spain", t2: "Cape Verde" },
+                { id: 37, date: "2026-06-22T04:00:00+06:00", t1: "Uruguay", t2: "Cape Verde" },
+                { id: 38, date: "2026-06-21T22:00:00+06:00", t1: "Spain", t2: "Saudi Arabia" },
+                { id: 63, date: "2026-06-28T06:00:00+06:00", t1: "Uruguay", t2: "Spain" },
+                { id: 64, date: "2026-06-28T06:00:00+06:00", t1: "Cape Verde", t2: "Saudi Arabia" }
+            ],
+            "Group I": [
+                { id: 17, date: "2026-06-17T01:00:00+06:00", t1: "France", t2: "Senegal" },
+                { id: 18, date: "2026-06-17T04:00:00+06:00", t1: "Iraq", t2: "Norway" },
+                { id: 41, date: "2026-06-23T06:00:00+06:00", t1: "Norway", t2: "Senegal" },
+                { id: 42, date: "2026-06-23T03:00:00+06:00", t1: "France", t2: "Iraq" },
+                { id: 65, date: "2026-06-29T01:00:00+06:00", t1: "France", t2: "Norway" },
+                { id: 66, date: "2026-06-29T01:00:00+06:00", t1: "Senegal", t2: "Iraq" }
+            ],
+            "Group J": [
+                { id: 19, date: "2026-06-17T07:00:00+06:00", t1: "Argentina", t2: "Algeria" },
+                { id: 20, date: "2026-06-17T10:00:00+06:00", t1: "Austria", t2: "Jordan" },
+                { id: 43, date: "2026-06-22T23:00:00+06:00", t1: "Argentina", t2: "Austria" },
+                { id: 44, date: "2026-06-23T09:00:00+06:00", t1: "Jordan", t2: "Algeria" },
+                { id: 67, date: "2026-06-29T05:00:00+06:00", t1: "Argentina", t2: "Jordan" },
+                { id: 68, date: "2026-06-29T05:00:00+06:00", t1: "Algeria", t2: "Austria" }
+            ],
+            "Group K": [
+                { id: 23, date: "2026-06-17T23:00:00+06:00", t1: "Portugal", t2: "Congo DR" },
+                { id: 24, date: "2026-06-18T08:00:00+06:00", t1: "Uzbekistan", t2: "Colombia" },
+                { id: 47, date: "2026-06-24T01:00:00+06:00", t1: "Portugal", t2: "Uzbekistan" },
+                { id: 48, date: "2026-06-24T10:00:00+06:00", t1: "Colombia", t2: "Congo DR" },
+                { id: 69, date: "2026-06-30T02:00:00+06:00", t1: "Colombia", t2: "Portugal" },
+                { id: 70, date: "2026-06-30T02:00:00+06:00", t1: "Congo DR", t2: "Uzbekistan" }
+            ],
+            "Group L": [
+                { id: 21, date: "2026-06-18T02:00:00+06:00", t1: "Ghana", t2: "Panama" },
+                { id: 22, date: "2026-06-18T05:00:00+06:00", t1: "England", t2: "Croatia" },
+                { id: 45, date: "2026-06-24T04:00:00+06:00", t1: "England", t2: "Ghana" },
+                { id: 46, date: "2026-06-24T07:00:00+06:00", t1: "Panama", t2: "Croatia" },
+                { id: 71, date: "2026-06-30T06:00:00+06:00", t1: "Panama", t2: "England" },
+                { id: 72, date: "2026-06-30T06:00:00+06:00", t1: "Croatia", t2: "Ghana" }
+            ]
+        };
+
+        const knockoutStructure = {
+            r32Left: [
+                { id: 73, date: "2026-07-01T12:00:00+06:00", t1: "1A", t2: "3C/E/F/H/I" },
+                { id: 74, date: "2026-07-01T18:30:00+06:00", t1: "1E", t2: "3A/B/C/D/F" },
+                { id: 75, date: "2026-07-02T19:00:00+06:00", t1: "1I", t2: "2C" },
+                { id: 77, date: "2026-07-02T17:00:00+06:00", t1: "2A", t2: "2B" },
+                { id: 81, date: "2026-07-03T17:00:00+06:00", t1: "1D", t2: "3B/E/F/I/J" },
+                { id: 82, date: "2026-07-03T13:00:00+06:00", t1: "1G", t2: "3A/E/H/I/J" },
+                { id: 83, date: "2026-07-04T19:00:00+06:00", t1: "2K", t2: "2L" },
+                { id: 84, date: "2026-07-04T12:00:00+06:00", t1: "1H", t2: "2J" }
+            ],
+            r32Right: [
+                { id: 76, date: "2026-07-01T12:00:00+06:00", t1: "1C", t2: "2F" },
+                { id: 78, date: "2026-07-02T12:00:00+06:00", t1: "2E", t2: "2I" },
+                { id: 79, date: "2026-07-02T19:00:00+06:00", t1: "1F", t2: "3C/E/F/H/I" },
+                { id: 80, date: "2026-07-03T12:00:00+06:00", t1: "1L", t2: "3E/H/I/J/K" },
+                { id: 85, date: "2026-07-04T20:00:00+06:00", t1: "1B", t2: "3E/F/G/I/J" },
+                { id: 86, date: "2026-07-04T18:00:00+06:00", t1: "1J", t2: "2H" },
+                { id: 87, date: "2026-07-05T20:30:00+06:00", t1: "1K", t2: "3D/E/I/J/L" },
+                { id: 88, date: "2026-07-05T13:00:00+06:00", t1: "2D", t2: "2G" }
+            ],
+            r16Left: [
+                { id: 89, date: "2026-07-06T17:00:00+06:00", t1: "Winner M74", t2: "Winner M77" },
+                { id: 90, date: "2026-07-06T12:00:00+06:00", t1: "Winner M73", t2: "Winner M75" },
+                { id: 93, date: "2026-07-07T14:00:00+06:00", t1: "Winner M83", t2: "Winner M84" },
+                { id: 94, date: "2026-07-07T17:00:00+06:00", t1: "Winner M81", t2: "Winner M82" }
+            ],
+            r16Right: [
+                { id: 91, date: "2026-07-06T18:00:00+06:00", t1: "Winner M76", t2: "Winner M78" },
+                { id: 92, date: "2026-07-06T18:00:00+06:00", t1: "Winner M79", t2: "Winner M80" },
+                { id: 95, date: "2026-07-07T12:00:00+06:00", t1: "Winner M86", t2: "Winner M88" },
+                { id: 96, date: "2026-07-07T13:00:00+06:00", t1: "Winner M85", t2: "Winner M87" }
+            ],
+            qfLeft: [
+                { id: 97, date: "2026-07-11T16:00:00+06:00", t1: "Winner M89", t2: "Winner M90" },
+                { id: 98, date: "2026-07-12T12:00:00+06:00", t1: "Winner M93", t2: "Winner M94" }
+            ],
+            qfRight: [
+                { id: 99, date: "2026-07-11T17:00:00+06:00", t1: "Winner M91", t2: "Winner M92" },
+                { id: 100, date: "2026-07-12T20:00:00+06:00", t1: "Winner M95", t2: "Winner M96" }
+            ],
+            sf: [
+                { id: 101, date: "2026-07-15T14:00:00+06:00", t1: "Winner QF M97", t2: "Winner QF M98" },
+                { id: 102, date: "2026-07-16T15:00:00+06:00", t1: "Winner QF M99", t2: "Winner QF M100" }
+            ],
+            final: { id: 104, date: "2026-07-20T15:00:00+06:00", t1: "Finalist Left", t2: "Finalist Right" },
+            thirdPlace: { id: 103, date: "2026-07-19T15:00:00+06:00", t1: "Loser SF 101", t2: "Loser SF 102" }
+        };
+
+        let currentUser = localStorage.getItem('wc_solid_user') || "";
+        let localState = { predictions: {}, stashedChoices: {} };
+        let peerDataMatrix = {};
+
+        function loginUser() {
+            const val = document.getElementById('username-input').value.trim();
+            if(!val) return alert("Identify your name node.");
+            currentUser = val.replace(/[^a-zA-Z0-9]/g, ""); 
+            localStorage.setItem('wc_solid_user', currentUser);
+            location.reload();
+        }
+
+        if(currentUser) {
+            document.getElementById('profile-display').innerText = `${currentUser} (Connected)`;
+            document.getElementById('auth-actions').innerHTML = `<button onclick="logout()" class="text-xs bg-slate-800 text-slate-400 px-3 py-1.5 rounded-lg">Disconnect</button>`;
+        }
+
+        function logout() { localStorage.removeItem('wc_solid_user'); location.reload(); }
+
+        function isGroupStageFullyPredicted() {
+            let count = 0, total = 0;
+            for(const g of Object.values(groupsData)) { total += g.length; g.forEach(m => { if(localState.predictions[m.id]) count++; }); }
+            return count === total;
+        }
+
+        function stageChoice(matchId, chosenTeam) {
+            localState.stashedChoices[matchId] = chosenTeam;
+            renderAllData();
+        }
+
+        function commitPrediction(matchId, dateStr, isKnockout = false) {
+            if(!currentUser) return alert("Log in to lock entries.");
+            if(isKnockout && !isGroupStageFullyPredicted()) return alert("Unlock Error: Finish Group Stages first.");
+
+            const winner = localState.stashedChoices[matchId];
+            const s1 = parseInt(document.getElementById(`s1-${matchId}`)?.value) || 0;
+            const s2 = parseInt(document.getElementById(`s2-${matchId}`)?.value) || 0;
+
+            if(!winner) return alert("Select a team node first.");
+
+            const payload = { user: currentUser, matchId: matchId, winner: winner, scoreline: `${s1}-${s2}` };
+            localState.predictions[matchId] = payload;
+            poolDb.get(`${currentUser}_SM${matchId}`).put(payload);
+            alert("Entry synced across network lines!");
+            renderAllData();
+        }
+
+        function saveSpecialProps() {
+            if(!currentUser) return alert("Sign in required.");
+            poolDb.get(`${currentUser}_solid_props`).put({
+                user: currentUser, type: 'props', champion: document.getElementById('prop-champion').value
+            });
+            alert("Awards parameters saved!");
+        }
+
+        poolDb.map().on((data) => {
+            if(!data || !data.user) return;
+            if(data.type === 'props' && data.user === currentUser) {
+                document.getElementById('prop-champion').value = data.champion || "";
+                return;
+            }
+            if(!data.matchId) return;
+            if(!peerDataMatrix[data.user]) peerDataMatrix[data.user] = {};
+            peerDataMatrix[data.user][data.matchId] = data;
+
+            if(data.user === currentUser) {
+                localState.predictions[data.matchId] = data;
+                localState.stashedChoices[data.matchId] = data.winner;
+            }
+            rebuildPerformancePanels();
+            renderAllData();
+        });
+
+        function rebuildPerformancePanels() {
+            const lBox = document.getElementById('live-users-panel'); lBox.innerHTML = "";
+            const sBox = document.getElementById('analytics-panel'); sBox.innerHTML = "";
+
+            for(const [username, matches] of Object.entries(peerDataMatrix)) {
+                let wins = 0, losses = 0, lines = "";
+                for(const m of Object.values(matches)) {
+                    const trueNode = matchResultsTruth[m.matchId];
+                    let st = "Pending";
+                    if(trueNode) {
+                        if(trueNode.winner === m.winner) { wins++; st = "✅ Correct"; }
+                        else { losses++; st = "❌ Wrong"; }
+                    }
+                    lines += `<div class="flex justify-between bg-black/40 p-1 rounded text-[10px] border border-slate-900"><span>M#${m.matchId}</span><span class="text-blue-400 font-bold">${m.winner}</span><span>${st}</span></div>`;
+                }
+                lBox.innerHTML += `<div class="bg-slate-900/60 p-2.5 border border-slate-800 rounded-lg space-y-1.5"><p class="font-bold text-slate-300">${username}</p><div class="space-y-1 max-h-24 overflow-y-auto">${lines}</div></div>`;
+                
+                const total = wins + losses;
+                const accuracy = total > 0 ? ((wins / total) * 100).toFixed(1) : "0.0";
+                sBox.innerHTML += `<div class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 text-xs flex justify-between items-center"><div><span class="font-bold text-white block">👤 ${username}</span><span class="text-[10px] text-slate-400 font-mono">W: ${wins} | L: ${losses}</span></div><div class="text-emerald-400 font-black text-right">${accuracy}%</div></div>`;
+            }
+        }
+
+        function switchTab(t) {
+            document.getElementById('view-groups').classList.toggle('hidden', t !== 'groups');
+            document.getElementById('view-knockouts').classList.toggle('hidden', t !== 'knockouts');
+            document.getElementById('view-props').classList.toggle('hidden', t !== 'props');
+            document.getElementById('tab-groups').classList.toggle('active', t === 'groups');
+            document.getElementById('tab-knockouts').classList.toggle('active', t === 'knockouts');
+            document.getElementById('tab-props').classList.toggle('active', t === 'props');
+        }
+
+        function buildPointTableMatrix(gName, matches) {
+            let standings = {};
+            matches.forEach(m => {
+                if(!standings[m.t1]) standings[m.t1] = { name: m.t1, pld: 0, gd: 0, pts: 0 };
+                if(!standings[m.t2]) standings[m.t2] = { name: m.t2, pld: 0, gd: 0, pts: 0 };
+            });
+
+            matches.forEach(m => {
+                const pred = localState.predictions[m.id];
+                if(!pred) return;
+                
+                const parts = pred.scoreline.split('-');
+                const s1 = parseInt(parts[0]) || 0;
+                const s2 = parseInt(parts[1]) || 0;
+
+                standings[m.t1].pld++;
+                standings[m.t2].pld++;
+                standings[m.t1].gd += (s1 - s2);
+                standings[m.t2].gd += (s2 - s1);
+
+                if(pred.winner === m.t1) {
+                    standings[m.t1].pts += 3;
+                } else if(pred.winner === m.t2) {
+                    standings[m.t2].pts += 3;
+                } else {
+                    standings[m.t1].pts += 1;
+                    standings[m.t2].pts += 1;
+                }
+            });
+
+            let sorted = Object.values(standings).sort((a,b) => b.pts - a.pts || b.gd - a.gd);
+
+            let html = `
+            <div class="mt-3 bg-black/30 rounded-lg p-2 border border-slate-800/60">
+                <table class="w-full text-[10px] text-slate-300 text-left">
+                    <thead>
+                        <tr class="border-b border-slate-800 font-mono text-slate-500">
+                            <th class="pb-1">Team</th>
+                            <th class="pb-1 text-center">Pld</th>
+                            <th class="pb-1 text-center">GD</th>
+                            <th class="pb-1 text-right">Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+            sorted.forEach(t => {
+                html += `
+                        <tr class="border-b border-slate-900/40">
+                            <td class="py-1 truncate max-w-[90px] font-medium">${t.name}</td>
+                            <td class="py-1 text-center font-mono">${t.pld}</td>
+                            <td class="py-1 text-center font-mono ${t.gd > 0 ? 'text-emerald-400': t.gd < 0 ? 'text-rose-400':''}">${t.gd > 0 ? '+'+t.gd : t.gd}</td>
+                            <td class="py-1 text-right font-bold text-white">${t.pts}</td>
+                        </tr>`;
+            });
+            html += `</tbody></table></div>`;
+            return html;
+        }
+
+        function renderAllData() {
+            const container = document.getElementById('view-groups'); container.innerHTML = "";
+
+            for(const [gName, matches] of Object.entries(groupsData)) {
+                let block = `<div class="solid-dark-panel rounded-xl p-4"><h2 class="text-xs font-black uppercase text-amber-500 mb-1 tracking-wide">${gName}</h2>`;
+                
+                // Embed Point Table directly into its respective group panel template frame
+                block += buildPointTableMatrix(gName, matches);
+                block += `<div class="space-y-3.5 mt-4">`;
+
+                matches.forEach(m => {
+                    const st = localState.stashedChoices[m.id] || "";
+                    const pred = localState.predictions[m.id];
+                    const parts = pred?.scoreline.split('-') || ["", ""];
+                    block += `
+                        <div class="match-node rounded-lg p-3 text-xs space-y-3">
+                            <div class="flex justify-between text-[9px] text-slate-500 font-mono"><span>MATCH #M${m.id}</span></div>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button onclick="stageChoice(${m.id}, '${m.t1}')" class="px-2 py-1.5 rounded bg-black/40 border ${st === m.t1 ? 'border-blue-500 text-blue-400 font-bold bg-blue-950/20' : 'border-slate-800'} text-left truncate flex-1">${m.t1}</button>
+                                    <input type="number" id="s1-${m.id}" value="${parts[0]}" placeholder="0" class="w-10 bg-slate-900 border border-slate-700 rounded text-center text-white text-xs py-0.5">
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <button onclick="stageChoice(${m.id}, '${m.t2}')" class="px-2 py-1.5 rounded bg-black/40 border ${st === m.t2 ? 'border-blue-500 text-blue-400 font-bold bg-blue-950/20' : 'border-slate-800'} text-left truncate flex-1">${m.t2}</button>
+                                    <input type="number" id="s2-${m.id}" value="${parts[1]}" placeholder="0" class="w-10 bg-slate-900 border border-slate-700 rounded text-center text-white text-xs py-0.5">
+                                </div>
+                            </div>
+                            <button onclick="commitPrediction(${m.id}, '${m.date}', false)" class="w-full py-1.5 bg-blue-600/80 hover:bg-blue-600 text-white font-bold text-[10px] uppercase rounded transition">Lock Match</button>
+                        </div>`;
+                });
+                container.innerHTML += block + `</div></div>`;
+            }
+
+            const koLocked = !isGroupStageFullyPredicted();
+            document.getElementById('knockout-lock-alert').classList.toggle('hidden', !koLocked);
+
+            knockoutStructure.r16Left[0].t1 = localState.predictions[74]?.winner || "Winner M74";
+            knockoutStructure.r16Left[0].t2 = localState.predictions[77]?.winner || "Winner M77";
+            knockoutStructure.qfLeft[0].t1 = localState.predictions[89]?.winner || "Winner M89";
+            knockoutStructure.sf[0].t1 = localState.predictions[97]?.winner || "Winner QF M97";
+            knockoutStructure.final.t1 = localState.predictions[101]?.winner || "Finalist Left";
+            knockoutStructure.final.t2 = localState.predictions[102]?.winner || "Finalist Right";
+
+            renderSymmetricColumn('r32-left-col', knockoutStructure.r32Left, koLocked);
+            renderSymmetricColumn('r16-left-col', knockoutStructure.r16Left, koLocked);
+            renderSymmetricColumn('r32-right-col', knockoutStructure.r32Right, koLocked);
+            renderSymmetricColumn('r16-right-col', knockoutStructure.r16Right, koLocked);
+            renderSymmetricColumn('qf-left-col', knockoutStructure.qfLeft, koLocked);
+            renderSymmetricColumn('qf-right-col', knockoutStructure.qfRight, koLocked);
+            
+            renderSingleTargetNode('sf-1-node', knockoutStructure.sf[0], koLocked);
+            renderSingleTargetNode('sf-2-node', knockoutStructure.sf[1], koLocked);
+            renderSingleTargetNode('grand-final-node', knockoutStructure.final, koLocked);
+            renderSingleTargetNode('third-place-node', knockoutStructure.thirdPlace, koLocked);
+        }
+
+        function renderSymmetricColumn(divId, dataset, isDisabled) {
+            const el = document.getElementById(divId); el.innerHTML = "";
+            dataset.forEach(m => {
+                const st = localState.stashedChoices[m.id] || "";
+                el.innerHTML += `
+                    <div class="match-node rounded-lg p-2 text-[11px] space-y-1.5 relative border border-slate-800 ${isDisabled ? 'opacity-20 pointer-events-none' : ''}">
+                        <div class="text-[8px] font-mono text-slate-500">M#${m.id}</div>
+                        <div onclick="stageChoice(${m.id}, '${m.t1}')" class="p-1 rounded bg-black/40 border ${st === m.t1 ? 'border-blue-500 text-blue-400 font-bold bg-blue-950/20' : 'border-transparent'} cursor-pointer truncate">${m.t1}</div>
+                        <div onclick="stageChoice(${m.id}, '${m.t2}')" class="p-1 rounded bg-black/40 border ${st === m.t2 ? 'border-blue-500 text-blue-400 font-bold bg-blue-950/20' : 'border-transparent'} cursor-pointer truncate">${m.t2}</div>
+                        <button onclick="commitPrediction(${m.id}, '${m.date}', true)" class="w-full py-0.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-[9px] rounded uppercase">Lock</button>
+                    </div>`;
+            });
+        }
+
+        function renderSingleTargetNode(divId, m, isDisabled) {
+            const el = document.getElementById(divId);
+            const st = localState.stashedChoices[m.id] || "";
+            el.innerHTML = `
+                <div class="match-node rounded-lg p-2 text-xs text-left border border-slate-800 ${isDisabled ? 'opacity-20 pointer-events-none' : ''}">
+                    <div onclick="stageChoice(${m.id}, '${m.t1}')" class="p-1.5 rounded mb-1 bg-black/20 border ${st === m.t1 ? 'border-yellow-500 text-yellow-400 font-bold bg-amber-950/20' : 'border-transparent'} cursor-pointer truncate">${m.t1}</div>
+                    <div onclick="stageChoice(${m.id}, '${m.t2}')" class="p-1.5 rounded mb-1 bg-black/20 border ${st === m.t2 ? 'border-yellow-500 text-yellow-400 font-bold bg-amber-950/20' : 'border-transparent'} cursor-pointer truncate">${m.t2}</div>
+                    <button onclick="commitPrediction(${m.id}, '${m.date}', true)" class="w-full py-0.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[9px] rounded uppercase">Save Node</button>
+                </div>`;
+        }
+
+        renderAllData();
+    </script>
+</body>
+</html>
